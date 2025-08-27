@@ -1,34 +1,105 @@
 <div class="card-body">
-  <p>Users</p>
+  <p class="h5">User Management</p>
 
+  <!-- Add/Edit Form -->
+  <form #userForm="ngForm" (ngSubmit)="isEditing ? updateUser() : addUser()">
+
+    <!-- Name -->
+    <input
+      name="name"
+      [(ngModel)]="newUser.name"
+      placeholder="Name"
+      class="form-control mb-2"
+      required
+      minlength="4"
+      maxlength="40"
+      #nameInput="ngModel"
+    />
+    <div *ngIf="nameInput.invalid && nameInput.touched" class="text-danger mb-2">
+      <div *ngIf="nameInput.errors?.['required']">Name is required.</div>
+      <div *ngIf="nameInput.errors?.['minlength']">Name must be at least 4 characters.</div>
+      <div *ngIf="nameInput.errors?.['maxlength']">Name cannot exceed 40 characters.</div>
+    </div>
+
+    <!-- Email -->
+    <input
+      name="email"
+      [(ngModel)]="newUser.email"
+      placeholder="Email"
+      class="form-control mb-2"
+      required
+      email
+      #emailInput="ngModel"
+    />
+    <div *ngIf="emailInput.invalid && emailInput.touched" class="text-danger mb-2">
+      <div *ngIf="emailInput.errors?.['required']">Email is required.</div>
+      <div *ngIf="emailInput.errors?.['email']">Please enter a valid email.</div>
+    </div>
+
+    <!-- Subscribed -->
+    <label>
+      <input type="checkbox" [(ngModel)]="newUser.subscribed" name="subscribed" />
+      Subscribed
+    </label>
+
+    <!-- Submit Button -->
+    <br />
+    <button
+      class="btn btn-primary mt-2"
+      [disabled]="userForm.invalid"
+    >
+      {{ isEditing ? 'Update User' : 'Add User' }}
+    </button>
+  </form>
+
+
+  <!-- Users Table -->
+  <input type="text"
+         class="form-control mb-3"
+         placeholder="Search by name"
+         [(ngModel)]="searchText" />
   <table class="table">
     <thead>
     <tr>
-      <th>ID</th><th>Name</th><th>Email</th><th>Subscribed</th><th>Action</th>
+      <th>ID</th><th>Name</th><th>Email</th><th>Subscribed</th><th>Actions</th>
     </tr>
     </thead>
     <tbody>
-    @for ( u of users; track u.id) {
-    <tr>
+    <tr *ngFor="let u of paginatedUsers">
       <td>{{ u.id }}</td>
-          <td>{{ u.name }}</td>
-          <td>{{ u.email }}</td>
-
-          <td>
-            @if (u.subscribed) {
-    <i class="bi bi-check-circle text-success"></i>
-    } @else {
-    <i class="bi bi-circle text-danger"></i>
-    }
-    </td>
-
-    <td>
-      <button (click)="handleDelete(u)" class="btn btn-danger">
-        <i class="bi bi-trash"></i>
-      </button>
-    </td>
-  </tr>
-    }
+      <td>{{ u.name }}</td>
+      <td>{{ u.email }}</td>
+      <td>
+        <i *ngIf="u.subscribed" class="bi bi-check-circle text-success"></i>
+        <i *ngIf="!u.subscribed" class="bi bi-circle text-danger"></i>
+      </td>
+      <td>
+        <button (click)="editUser(u)" class="btn btn-warning me-1">
+          <i class="bi bi-pencil"></i>
+        </button>
+        <button (click)="handleDelete(u)" class="btn btn-danger">
+          <i class="bi bi-trash"></i>
+        </button>
+      </td>
+    </tr>
     </tbody>
   </table>
+  <nav *ngIf="totalPages > 1" class="mt-3">
+    <ul class="pagination justify-content-center">
+      <li class="page-item" [class.disabled]="currentPage === 1">
+        <button class="page-link" (click)="currentPage = currentPage - 1" [disabled]="currentPage === 1">Previous</button>
+      </li>
+
+      <li
+        class="page-item"
+        *ngFor="let page of [].constructor(totalPages); let i = index"
+        [class.active]="currentPage === i + 1">
+        <button class="page-link" (click)="currentPage = i + 1">{{ i + 1 }}</button>
+      </li>
+
+      <li class="page-item" [class.disabled]="currentPage === totalPages">
+        <button class="page-link" (click)="currentPage = currentPage + 1" [disabled]="currentPage === totalPages">Next</button>
+      </li>
+    </ul>
+  </nav>
 </div>
